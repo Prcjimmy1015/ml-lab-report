@@ -24,7 +24,7 @@ AI 会读 [AGENTS.md](AGENTS.md) 并照做：复制到 `<工作区>\.dsh\skills\
 
 ### 方式 B：下载发行包（国内网络最稳）
 
-打开仓库的 [Releases](https://github.com/Prcjimmy1015/ml-lab-report/releases) 页，下载最新的 `ml-lab-report-v*.zip`，解压后把目录**改名成 `ml-lab-report`**，放到工作区 `.dsh/skills/` 下。
+打开仓库的 [Releases](https://github.com/Prcjimmy1015/ml-lab-report/releases) 页，下载最新的 `ml-lab-report-v*.zip`，解压后**直接就是一个 `ml-lab-report/` 目录**，整个放进工作区 `.dsh/skills/` 即可，不用改名。
 
 > GitHub 的 Code → Download ZIP 走 `codeload.github.com`，部分网络环境会失败；Releases 资产走另一条线路，更稳。
 
