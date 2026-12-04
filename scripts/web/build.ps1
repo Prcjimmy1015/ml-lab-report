@@ -4,23 +4,45 @@
 #       -Ref "test\机器学习_实验2_实验报告.docx" -Plan "test\实验2\work\analysis_texts.py" ^
 #       -Work "test\实验2\work" -NbMap "work\nb_a1.json=work\map_a1.json","work\nb_a2.json=work\map_a2.json"
 param(
-  [Parameter(Mandatory=$true)][string]$Template,
-  [Parameter(Mandatory=$true)][string]$Ref,
-  [Parameter(Mandatory=$true)][string]$Plan,
-  [Parameter(Mandatory=$true)][string]$Work,
-  [Parameter(Mandatory=$true)][string]$Pairs,   # "nb1=map1;nb2=map2"
+  [string]$Template,
+  [string]$Ref,
+  [string]$Plan,
+  [string]$Work,
+  [string]$Pairs,   # "nb1=map1;nb2=map2"
   [string]$Out,
   [string]$Python,
   [switch]$Keep,
   [switch]$DryRun,
-  [switch]$AckDiff   # pass only after user confirmed the preflight diff list
+  [switch]$AckDiff,  # pass only after user confirmed the preflight diff list
+  [switch]$ShowConfig # print resolved node / edge settings from config.json, then exit
 )
 $ErrorActionPreference = 'Stop'
 $web = Split-Path -Parent $MyInvocation.MyCommand.Path
 $skillRoot = Split-Path -Parent $web
+$cfgRoot = Split-Path -Parent $skillRoot   # scripts -> skill root
+$cfgPath = Join-Path $cfgRoot 'config.json'
+$cfg = $null
+if (Test-Path $cfgPath) { try { $cfg = Get-Content $cfgPath -Raw -Encoding UTF8 | ConvertFrom-Json } catch { $cfg = $null } }
 $py  = if ($Python) { $Python } elseif ($env:ML_PYTHON) { $env:ML_PYTHON } else { 'python' }
-$node = if ($env:ML_NODE) { $env:ML_NODE } else { 'node' }
+$node = if ($env:ML_NODE) { $env:ML_NODE } elseif ($cfg -and $cfg.node) { $cfg.node } else { 'node' }
+$port = if ($env:MLREPORT_EDGE_PORT) { [int]$env:MLREPORT_EDGE_PORT } elseif ($cfg -and $cfg.edge_port) { [int]$cfg.edge_port } else { 9222 }
+$edgeExe = if ($env:MLREPORT_EDGE_EXE) { $env:MLREPORT_EDGE_EXE } elseif ($cfg -and $cfg.edge_exe) { $cfg.edge_exe } else { 'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe' }
+$prof = if ($env:MLREPORT_EDGE_PROFILE) { $env:MLREPORT_EDGE_PROFILE } elseif ($cfg -and $cfg.edge_profile) { $cfg.edge_profile } else { 'E:\edgeprof-ml-report' }
+$base = 'http://127.0.0.1:' + $port
 $root = (Get-Location).Path
+
+if ($ShowConfig) {
+  Write-Output ('config=' + $cfgPath + ' exists=' + (Test-Path $cfgPath))
+  Write-Output ('node=' + $node)
+  Write-Output ('port=' + $port)
+  Write-Output ('edge_exe=' + $edgeExe)
+  Write-Output ('edge_profile=' + $prof)
+  exit 0
+}
+
+if (-not $Template -or -not $Ref -or -not $Plan -or -not $Work -or -not $Pairs) {
+  throw 'missing required parameters: -Template -Ref -Plan -Work -Pairs'
+}
 
 function Run($exe, $argv, $label) {
   Write-Output ("[step] " + $label)
@@ -74,13 +96,11 @@ if (Test-Path (Join-Path $root $tables)) {
   $pathsFile = Join-Path $blocks 'tables_paths.json'
   $items = if ($DryRun) { @(@{ html = 'blocks/x.html'; png = 'blocks/x.png' }) } else { Get-Content $pathsFile -Raw -Encoding UTF8 | ConvertFrom-Json }
   if (-not $DryRun) {
-    try { $null = Invoke-RestMethod -Uri 'http://127.0.0.1:9222/json/version' -TimeoutSec 2 }
+    try { $null = Invoke-RestMethod -Uri ($base + '/json/version') -TimeoutSec 2 }
     catch {
-      $edge = if ($env:MLREPORT_EDGE_EXE) { $env:MLREPORT_EDGE_EXE } else { 'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe' }
-      $prof = if ($env:MLREPORT_EDGE_PROFILE) { $env:MLREPORT_EDGE_PROFILE } else { 'E:\edgeprof-ml-report' }
-      $flags = '--remote-debugging-port=9222 --user-data-dir="' + $prof + '" --no-first-run --no-default-browser-check --disable-component-update --disable-background-networking --disk-cache-size=1048576 --media-cache-size=1'
-      $null = Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{ CommandLine = ('"' + $edge + '" ' + $flags) }
-      for ($i = 0; $i -lt 30; $i++) { Start-Sleep -Milliseconds 700; try { $null = Invoke-RestMethod -Uri 'http://127.0.0.1:9222/json/version' -TimeoutSec 2; break } catch {} }
+      $flags = ('--remote-debugging-port=' + $port + ' --user-data-dir="' + $prof + '" --no-first-run --no-default-browser-check --disable-component-update --disable-background-networking --disk-cache-size=1048576 --media-cache-size=1')
+      $null = Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{ CommandLine = ('"' + $edgeExe + '" ' + $flags) }
+      for ($i = 0; $i -lt 30; $i++) { Start-Sleep -Milliseconds 700; try { $null = Invoke-RestMethod -Uri ($base + '/json/version') -TimeoutSec 2; break } catch {} }
     }
   }
   foreach ($it in $items) {
