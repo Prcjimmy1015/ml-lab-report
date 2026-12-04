@@ -22,7 +22,13 @@
 
 AI 会读 [AGENTS.md](AGENTS.md) 并照做：复制到 `<工作区>\.dsh\skills\ml-lab-report\` → 运行自检 → 把缺的东西列给你。
 
-### 方式 B：手动装
+### 方式 B：下载发行包（国内网络最稳）
+
+打开仓库的 [Releases](https://github.com/Prcjimmy1015/ml-lab-report/releases) 页，下载 `ml-lab-report-v1.0.0.zip`，解压后把目录**改名成 `ml-lab-report`**，放到工作区 `.dsh/skills/` 下。
+
+> GitHub 的 Code → Download ZIP 走 `codeload.github.com`，部分网络环境会失败；Releases 资产走另一条线路，更稳。
+
+### 方式 C：手动装
 
 ```bat
 :: 1. 放到工作区的技能目录（必须是这一层，不能多套一层）
