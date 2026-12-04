@@ -19,7 +19,7 @@ description: 补全或重建长沙工业学院《机器学习》实验（训）�
 | 平台入口 | `https://www.educoder.net/classrooms/o25xc8tl/common_homework` | `MLREPORT_CLS` 或 `config.json` 的 `edu_cls` |
 | 覆盖变量 | `ML_PYTHON` / `ML_NODE`（build.ps1 与 cdp 脚本都认） | 优先级：环境变量 > config.json > 自动探测 > 内置默认值 |
 
-**分享/换机**：整个目录即完整技能，复制到 `<工作区>\.dsh\skills\ml-lab-report\`（不能嵌套）后跑 `setup.py`；分发不带 `config.json`、登录态、`tasks_cache.json`、作业成品。详见同目录 `INSTALL.md`，打包用 `D:\Skill\share\pack.py`。
+**分享/换机**：整个目录即完整技能，复制到 `<工作区>\.dsh\skills\ml-lab-report\`（不能嵌套）后跑 `setup.py`；分发不带 `config.json`、登录态、`tasks_cache.json`、作业成品。详见同目录 `INSTALL.md`；出包用 `git archive --format=zip --prefix=ml-lab-report/`，发布用 `gh release create`。
 
 **平台实训清单**（2026-12 联网核对，`--name` / `--attempts` 直接照抄）：
 

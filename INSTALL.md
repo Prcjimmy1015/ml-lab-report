@@ -83,7 +83,7 @@ powershell -File scripts\web\build.ps1 -Template ... -Ref ... -Plan ... ^
 | 任何 `机器学习_实验N_实验报告*.docx` | 含个人学号姓名 |
 | `E:\edgeprof-ml-report` | **登录态绝不随包发**（含 Cookies，属账号资产） |
 
-`D:\Skill\share\pack.py` 打包时已自动排除以上内容（`python share/pack.py`）。
+以上内容由仓库的 `.gitignore` 与 `git archive` 出包流程自动排除，无需手工挑拣。
 
 ## 6 验证装好了
 
