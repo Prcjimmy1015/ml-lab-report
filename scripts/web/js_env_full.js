@@ -1,0 +1,1 @@
+(() => { const t = document.body.innerText || ''; const m = t.match(/最多可同时开启(\d+)个/); if (!m) return {full:false}; const cnt = (t.match(/运行中的环境/g) || []).length; return {full:true, limit: Number(m[1]), count: cnt}; })()

@@ -1,0 +1,30 @@
+# 本地配置（含本机路径，不入库）
+config.json
+
+# 平台缓存（含账号 task id，不入库）
+scripts/web/tasks_cache.json
+
+# 缓存与备份
+__pycache__/
+*.pyc
+*.pyo
+_backup_*/
+
+# 个人调试脚本
+scripts/web/dbg_page.py
+
+# 中间产物
+work/
+*.tmp
+
+# 作业成品（含学号姓名，绝不入库）
+*.doc
+*.docx
+*.pdf
+*.png
+!references/**/*.png
+
+# 系统
+Thumbs.db
+desktop.ini
+.DS_Store

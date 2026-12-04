@@ -1,0 +1,1 @@
+(() => { const n = t => (t||'').replace(/\s+/g,' ').trim(); const b = Array.from(document.querySelectorAll('button,a,span')).filter(e => n(e.innerText) === '退出' && e.children.length === 0).pop(); if (!b) return {err:'no quit btn'}; b.click(); return {clicked:true}; })()

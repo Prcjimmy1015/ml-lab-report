@@ -1,0 +1,1 @@
+(() => { const j = window.Jupyter; if (!j) return {err:'no Jupyter'}; const c = j.notebook.get_cells().filter(x => x.cell_type === 'code'); if (!c.length) return {err:'no code cell'}; const t = String(c[0].get_text()).replace(/\s+/g,' ').trim().slice(0,60); return {head: t, cells: c.length}; })()
